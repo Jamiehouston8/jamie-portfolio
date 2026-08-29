@@ -3,113 +3,134 @@
 <head>
 <meta charset="utf-8">
 <title>Jamie Houston — AI &amp; Software Engineer</title>
-<meta name="description" content="Jamie Houston builds production systems that run on large language models. Selected work and engineering case studies.">
+<meta name="description" content="Jamie Houston builds production systems that run on large language models. Three projects, written up as honest engineering case studies.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jamie Houston — AI &amp; Software Engineer">
-<meta property="og:description" content="Production systems that run on large language models. Selected work and engineering case studies.">
+<meta property="og:description" content="Production systems that run on large language models. Three projects, written up as honest engineering case studies.">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..48,500;12..48,600;12..48,700&family=Hanken+Grotesk:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
+<script>
+  (function(){try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
+</script>
 </head>
 <body>
 
 <header class="site">
   <nav class="nav">
     <a class="logo" href="index.html">Jamie Houston</a>
-    <ul>
-      <li><a href="#work" class="active">Work</a></li>
-      <li><a href="#writing">Writing</a></li>
-      <li><a href="mailto:jamiehouston484@gmail.com">Email</a></li>
-    </ul>
+    <div class="nav-right">
+      <a class="link active" href="#work">Work</a>
+      <a class="link" href="#writing">Writing</a>
+      <a class="link" href="mailto:jamiehouston484@gmail.com">Email</a>
+      <button class="theme-btn" type="button" aria-label="Toggle colour theme" data-theme-toggle>◐</button>
+    </div>
   </nav>
 </header>
 
-<section class="hero">
-  <div class="col">
-    <span class="eyebrow">Jamie Houston · AI &amp; Software Engineer · UK</span>
-    <h1>I build production systems that run on large language models.</h1>
-    <p class="stmt">The kind where the model makes a real decision inside a working
-      product &mdash; not a chat box bolted onto an app &mdash; and the engineering
-      around it has to hold: the data model, the auth, the cost, the deploy.</p>
-    <p>Computer Science graduate. I work end to end and solo: I design it, build it,
-      ship it, and run it. Below are the three projects I stand behind, written up as
-      honest engineering case studies rather than screenshots.</p>
-    <div class="cta-row">
-      <a class="btn primary" href="#work">See the work</a>
-      <a class="btn" href="https://github.com/jamiebuilding8-commits" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn" href="mailto:jamiehouston484@gmail.com">Get in touch</a>
+<section class="banner">
+  <div class="hero-fx" aria-hidden="true">
+    <iframe src="https://my.spline.design/particles-UFvRlCNMr7iJEeer24iZk9si/" loading="lazy" tabindex="-1" title="" referrerpolicy="no-referrer"></iframe>
+  </div>
+  <div class="shell">
+    <h1 class="banner-title">Jamie Houston</h1>
+    <p class="banner-sub">Digital Portfolio</p>
+  </div>
+</section>
+
+<section class="intro">
+  <div class="shell">
+    <div class="col">
+      <span class="eyebrow">AI &amp; Software Engineer</span>
+      <h2>I build production systems that <span class="tint">run on language models</span>.</h2>
+      <p class="stmt">The kind where the model makes a real decision inside a working
+        product &mdash; not a chat box bolted on &mdash; and the engineering around it
+        has to hold up: the data model, the auth, the cost, the deploy.</p>
+      <p>Computer Science graduate, working solo and end to end. Below are the three
+        projects I stand behind, written as honest engineering case studies rather than
+        screenshots &mdash; what the problem was, how it&rsquo;s built, and what I&rsquo;d
+        change.</p>
+      <p class="meta">UK &middot; open to relocate &middot; jamiehouston484@gmail.com</p>
+      <div class="cta-row">
+        <a class="btn primary" href="#work">See the work</a>
+        <a class="btn" href="https://github.com/jamiebuilding8-commits" target="_blank" rel="noopener">GitHub</a>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="block" id="work">
-  <div class="inner">
+  <div class="shell">
     <span class="eyebrow">Selected work</span>
+    <ol class="projects">
 
-    <div class="project">
-      <div class="project-head">
-        <h3>Forge</h3>
-        <span class="status live">Live</span>
-      </div>
-      <p>A personal operating system: goals broken into daily actions, progression
-        mechanics, and an AI mentor that reads your recent check-ins and pushes back
-        with one specific critique and one next action. Runs as an installable web app
-        and a wrapped Android build.</p>
-      <p class="tech">Vanilla JS (no framework, no build step) · Supabase (Postgres + Auth + Edge Functions) · Claude API · service-worker PWA · Capacitor / Play Store</p>
-      <div class="project-links">
-        <a href="case-study-forge.html">Read the case study &rarr;</a>
-        <a href="https://forges.fit" target="_blank" rel="noopener">forges.fit &nearr;</a>
-      </div>
-    </div>
+      <li>
+        <span class="tocn" aria-hidden="true"></span>
+        <div class="p-head">
+          <a class="pname" href="case-study-forge.html">Forge</a>
+          <span class="status live">Live</span>
+        </div>
+        <p>A personal operating system: goals broken into daily actions, progression
+          mechanics, and an AI mentor that reads your recent check-ins and answers with
+          one specific critique and one next action. Runs as an installable web app and
+          a Play Store build.</p>
+        <p class="tech">vanilla JS, no framework, no build step &nbsp;·&nbsp; Supabase (Postgres + Auth + Edge Functions) &nbsp;·&nbsp; Claude API &nbsp;·&nbsp; service-worker PWA &nbsp;·&nbsp; Capacitor</p>
+        <div class="p-links">
+          <a href="case-study-forge.html">Case study &rarr;</a>
+          <a href="https://forges.fit" target="_blank" rel="noopener">forges.fit &nearr;</a>
+        </div>
+      </li>
 
-    <div class="project">
-      <div class="project-head">
-        <h3>Automated video pipeline</h3>
-        <span class="status archived">Archived</span>
-      </div>
-      <p>A system that turns a topic string into a finished, narrated, captioned video
-        with no manual editing &mdash; script, voiceover, silence-trimming,
-        transcription, shot planning, image generation, render and thumbnail.
-        Produced 12 complete videos across 12 channel configurations. Parked as a
-        finished engineering exercise.</p>
-      <p class="tech">Node (ESM stage scripts) · Python (Whisper, upload) · Remotion · ElevenLabs · shell orchestration · idempotent file-based stages</p>
-      <div class="project-links">
-        <a href="case-study-video-pipeline.html">Read the case study &rarr;</a>
-      </div>
-    </div>
+      <li>
+        <span class="tocn" aria-hidden="true"></span>
+        <div class="p-head">
+          <a class="pname" href="case-study-video-pipeline.html">Automated video pipeline</a>
+          <span class="status archived">Archived</span>
+        </div>
+        <p>A system that turns a topic string into a finished, narrated, captioned video
+          with no manual editing &mdash; script, voiceover, silence-trimming,
+          transcription, shot planning, image generation, render, thumbnail. Produced 12
+          complete videos across 12 channel configs before I parked it.</p>
+        <p class="tech">Node ESM stage scripts &nbsp;·&nbsp; Python (Whisper, upload) &nbsp;·&nbsp; Remotion &nbsp;·&nbsp; ElevenLabs &nbsp;·&nbsp; shell orchestration &nbsp;·&nbsp; idempotent file-based stages</p>
+        <div class="p-links">
+          <a href="case-study-video-pipeline.html">Case study &rarr;</a>
+        </div>
+      </li>
 
-    <div class="project">
-      <div class="project-head">
-        <h3>AI ecosystem — The Timebank</h3>
-        <span class="status wip">In progress</span>
-      </div>
-      <p>Joining The Timebank as an AI Ecosystem Developer: connecting Dynamics,
-        MailChimp, Basecamp and other tools into one low-friction internal system,
-        built with custom in-house agents rather than off-the-shelf integration
-        platforms. A proof-of-concept sync agent is already built.</p>
-      <p class="tech">Node · Dynamics 365 · MailChimp API · LLM agents · from Sept 2026</p>
-      <div class="project-links">
-        <span class="pending">Case study to follow once work is underway.</span>
-      </div>
-    </div>
+      <li>
+        <span class="tocn" aria-hidden="true"></span>
+        <div class="p-head">
+          <span class="pname">AI ecosystem &mdash; The Timebank</span>
+          <span class="status wip">In progress</span>
+        </div>
+        <p>Joining The Timebank as an AI Ecosystem Developer: connecting Dynamics,
+          MailChimp, Basecamp and other tools into one low-friction internal system,
+          built with custom in-house agents rather than off-the-shelf integration
+          platforms. A proof-of-concept sync agent is already built.</p>
+        <p class="tech">Node &nbsp;·&nbsp; Dynamics 365 &nbsp;·&nbsp; MailChimp API &nbsp;·&nbsp; LLM agents &nbsp;·&nbsp; from Sept 2026</p>
+        <div class="p-links">
+          <span class="pending">Case study to follow once the work is underway.</span>
+        </div>
+      </li>
 
+    </ol>
   </div>
 </section>
 
-<section class="block" id="writing">
-  <div class="inner">
+<section class="block writing" id="writing">
+  <div class="shell">
     <span class="eyebrow">Writing</span>
     <div class="col">
       <p>I&rsquo;m starting to write up the real problems behind the work above &mdash;
-        the parallel-render bug that silently used the wrong video length, feeding an
-        LLM coach structured state instead of a raw transcript, shipping without a build
-        step and the point where that stops being worth it.</p>
-      <p class="pending">First posts landing shortly. Check back, or email me and
-        I&rsquo;ll send them over.</p>
+        the parallel-render bug that silently used the wrong video length, feeding an LLM
+        coach structured state instead of a raw transcript, shipping without a build step
+        and the point where that stops being worth it.</p>
+      <p class="pending">First posts landing shortly. Email me and I&rsquo;ll send them
+        over.</p>
     </div>
   </div>
 </section>
@@ -117,10 +138,24 @@
 <footer class="site">
   <span>&copy; 2026 Jamie Houston</span>
   <span>
-    <a href="mailto:jamiehouston484@gmail.com">jamiehouston484@gmail.com</a> ·
+    <a href="mailto:jamiehouston484@gmail.com">jamiehouston484@gmail.com</a> &nbsp;/&nbsp;
     <a href="https://github.com/jamiebuilding8-commits" target="_blank" rel="noopener">GitHub</a>
   </span>
 </footer>
+
+<script>
+  (function(){
+    var btn=document.querySelector("[data-theme-toggle]");
+    if(!btn)return;
+    btn.addEventListener("click",function(){
+      var cur=document.documentElement.getAttribute("data-theme");
+      var next=cur==="dark"?"light":cur==="light"?"dark":
+        (window.matchMedia("(prefers-color-scheme: dark)").matches?"light":"dark");
+      document.documentElement.setAttribute("data-theme",next);
+      try{localStorage.setItem("theme",next);}catch(e){}
+    });
+  })();
+</script>
 
 </body>
 </html>
