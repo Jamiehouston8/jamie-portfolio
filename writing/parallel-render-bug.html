@@ -37,68 +37,69 @@
 
     <div class="post-head">
       <h1>The render that silently used the wrong video length</h1>
-      <p class="post-meta">Draft &middot; ~6 min &middot; Remotion, parallel pipelines, calculateMetadata</p>
+      <p class="post-meta">29 Aug 2026 &middot; ~5 min &middot; Remotion, parallel pipelines, calculateMetadata</p>
     </div>
 
     <div class="post-body">
 
-      <div class="editnote">
-        <strong>Draft scaffold — write the prose into these sections and delete this box.</strong>
-        Each heading below has a note on what to cover and roughly how long. Keep it
-        concrete: real code, the actual error, the actual fix. First-person, plain.
-        Target ~1,000&ndash;1,400 words.
-      </div>
-
       <h2>The setup</h2>
-      <p>
-        <!-- ~120 words. What the pipeline does in one paragraph: topic string in,
-        finished video out, ~12 stages, each a script writing files to disk. Then: you
-        wanted to run several channels at once to save wall-clock time. Name the stack —
-        Node stage scripts, Remotion for the render. Set up that "parallel" is the new
-        variable that broke things. -->
-      </p>
+      <p>The pipeline takes a topic string and produces a finished video &mdash; script,
+        voiceover, silence-trimming, transcription, shot planning, image generation,
+        render, thumbnail. About twelve stages, each a small script that reads files from
+        disk and writes new ones. Node for most of it, Python for the Whisper
+        transcription and the upload, Remotion for the render itself &mdash; React that
+        compiles to video frames.</p>
+      <p>For a while I ran it one channel at a time. Then I had twelve channel configs,
+        and running them in sequence meant close to a day of wall-clock time for a batch,
+        most of it spent waiting on renders. So I started running several channels at
+        once. That one change &mdash; nothing else in the code &mdash; is what broke it.</p>
 
       <h2>What went wrong</h2>
-      <p>
-        <!-- ~180 words. The symptom first: videos came out cut short or padded with
-        black at the end — but only sometimes, and only when two channels rendered close
-        together. `ffprobe` said the file was fine: right container, plausible duration.
-        It played. It just had the wrong content length. Describe how long it took to
-        even notice, because nothing errored. -->
-      </p>
+      <p>Videos started coming out the wrong length. Not all of them, and not obviously.
+        A video would end ten seconds early and cut off the outro, or it would run long
+        with a stretch of black and silence stuck on the end. It only happened when two
+        channels finished rendering close together.</p>
+      <p>Nothing errored. The render completed, the file was written, <code>ffprobe</code>
+        reported a valid MP4 with a plausible duration, and it played fine. It was just
+        the wrong length for its content. I didn&rsquo;t catch it in code &mdash; I
+        caught it watching a finished video back and noticing the last line of narration
+        was missing. By then the whole batch had rendered.</p>
 
       <h2>Chasing it</h2>
-      <p>
-        <!-- ~200 words. The debugging path. What you checked and ruled out (audio was
-        correct length, the transcript.json for that channel was correct, the images
-        were right). The tell: the duration was always some *other* channel's duration.
-        That points at shared state. -->
-      </p>
+      <p>My first guess was the audio. If the voiceover file was the wrong length,
+        everything downstream would be too. But the <code>audio.wav</code> for the
+        affected channel was correct &mdash; right duration, right content. So was its
+        <code>transcript.json</code>. The generated images were the right ones. Every
+        input to that render was fine.</p>
+      <p>The tell was in the numbers. The wrong duration was never random &mdash; it was
+        always <em>another channel&rsquo;s</em> duration. Channel A&rsquo;s video would
+        come out exactly as long as Channel B&rsquo;s script, or the reverse. Two renders
+        producing the same wrong answer at the same time means they&rsquo;re reading the
+        same thing, and that thing isn&rsquo;t per-channel.</p>
 
       <h3>The actual cause</h3>
-      <p>
-        <!-- ~180 words. Remotion computes a composition's frame count. The code was
-        doing it at module load, from a static `import transcript from './data/transcript.json'`
-        — a single file on disk that every render read. Whichever channel wrote that
-        file last won. The `--props` passed at render time (the correct per-channel
-        transcript) were being ignored for the duration calc, even though they were
-        used for everything else. Show the offending shape: -->
-      </p>
-      <pre><code>// Root.tsx — the bug
-import transcript from './data/transcript.json';   // shared, on disk
+      <p>Remotion needs to know how many frames a composition is before it renders. My
+        <code>Root.tsx</code> computed that at the top of the file:</p>
+      <pre><code>import transcript from './data/transcript.json';   // shared, on disk
 
 &lt;Composition
   durationInFrames={Math.ceil(transcript.duration * FPS)}  // computed once, from the import
   ...
 /&gt;</code></pre>
+      <p>That <code>import</code> reads one specific file, and every channel&rsquo;s
+        render read the same <code>./data/transcript.json</code>. The per-channel
+        transcript was passed in properly as render props, and every other part of the
+        composition used those props &mdash; but the duration was calculated once, at
+        module load, from the static import. Whichever channel&rsquo;s stage had written
+        <code>transcript.json</code> last set the length for every render running at that
+        moment. In sequence it never showed, because each channel overwrote the file and
+        rendered before the next one started. In parallel, one channel&rsquo;s write
+        landed in the gap between another channel&rsquo;s module load and its render.</p>
 
       <h2>The fix</h2>
-      <p>
-        <!-- ~180 words. Remotion's `calculateMetadata` — a function on the Composition
-        that receives the *actual* props for this render and returns the metadata
-        (duration, dimensions). Move the calculation there so it's derived from the
-        props that were passed, not a static import. Show the after: -->
-      </p>
+      <p>Remotion has <code>calculateMetadata</code> for exactly this &mdash; a function
+        on the composition that receives the actual props for the render and returns the
+        metadata derived from them:</p>
       <pre><code>&lt;Composition
   id="video"
   component={Video}
@@ -106,28 +107,29 @@ import transcript from './data/transcript.json';   // shared, on disk
     durationInFrames: Math.ceil(props.transcript.duration * FPS),
   })}
 /&gt;</code></pre>
-      <p>
-        <!-- ~80 words. Confirm: two concurrent renders, correct isolated durations,
-        verified. Also mention the belt-and-braces change — namespacing every stage's
-        file paths under staging/&lt;channel&gt;/ so nothing is shared in the first place. -->
-      </p>
+      <p>Now the duration comes from the same props as everything else, at render time,
+        per render. I ran a full batch in parallel and checked each output against its
+        script &mdash; correct lengths, every one.</p>
+      <p>I also did the belt-and-braces version: every stage now namespaces its files
+        under <code>staging/&lt;channel&gt;/</code>, set by an env var, so there is no
+        shared <code>transcript.json</code> for anything to race on. The
+        <code>calculateMetadata</code> change is the correct fix; the namespacing means
+        the next bug of this shape can&rsquo;t happen in the first place.</p>
 
       <h2>What I took from it</h2>
       <ul>
-        <li>
-          <!-- Eager module-level computation from disk is a landmine the moment
-          anything runs in parallel. If a value depends on per-run input, compute it
-          from that input, at run time. -->
-        </li>
-        <li>
-          <!-- Metadata checks (`ffprobe`) verify structure, not correctness. A file
-          can be well-formed and wrong. Add a real check — a full decode pass — before
-          trusting a render. -->
-        </li>
-        <li>
-          <!-- Silent wrong output is worse than a crash. If the pipeline can't
-          guarantee something, it should fail loudly, not guess. -->
-        </li>
+        <li>Computing a value once, at module load, from a file on disk is fine until
+          something runs in parallel &mdash; then it&rsquo;s a race. If a value depends
+          on per-run input, derive it from that input, at run time, every time.</li>
+        <li><code>ffprobe</code> checks that a file is well-formed. It does not check
+          that it&rsquo;s correct. A video can have a valid container and a sensible
+          duration and still be the wrong video. I later added a full decode pass on
+          every render for a related reason &mdash; a file that passed every metadata
+          check but had stream corruption partway through.</li>
+        <li>Silent wrong output is worse than a crash. A crash tells you where to look.
+          This one cost me a full batch render, a watch-through, and the time to notice
+          before I could even start debugging. If the pipeline can&rsquo;t guarantee
+          something, it should fail loudly rather than produce a plausible wrong answer.</li>
       </ul>
 
       <hr>
