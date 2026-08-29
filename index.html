@@ -2,81 +2,124 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Jamie Houston | AI &amp; Software Portfolio</title>
-<meta name="description" content="Jamie Houston — AI agents, automation, and software projects, built solo end to end.">
+<title>Jamie Houston — AI &amp; Software Engineer</title>
+<meta name="description" content="Jamie Houston builds production systems that run on large language models. Selected work and engineering case studies.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Jamie Houston | AI &amp; Software Portfolio">
-<meta property="og:description" content="AI agents, automation, and software projects, built solo end to end.">
+<meta property="og:title" content="Jamie Houston — AI &amp; Software Engineer">
+<meta property="og:description" content="Production systems that run on large language models. Selected work and engineering case studies.">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Jamie Houston | AI &amp; Software Portfolio">
-<meta name="twitter:description" content="AI agents, automation, and software projects, built solo end to end.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="site">
-  <nav class="nav wrap">
-    <a class="logo" href="index.html">Jamie <span>Houston</span></a>
+  <nav class="nav">
+    <a class="logo" href="index.html">Jamie Houston</a>
     <ul>
-      <li><a href="index.html" class="active">Home</a></li>
-      <li><a href="tech-projects.html">Tech Projects</a></li>
+      <li><a href="#work" class="active">Work</a></li>
+      <li><a href="#writing">Writing</a></li>
+      <li><a href="mailto:jamiehouston484@gmail.com">Email</a></li>
     </ul>
   </nav>
 </header>
 
-<section class="hero wrap">
-  <div class="hero-bg" aria-hidden="true">
-    <iframe src="https://my.spline.design/thresholddarkambientuicopy-rD4o6BbsyFKgQ3AdEXpAePEx/" title="" loading="lazy"></iframe>
-  </div>
-  <div class="hero-content">
-    <div class="eyebrow">AI &amp; Software Portfolio</div>
-    <h1>Jamie Houston</h1>
-    <p class="tagline">AI agents, automation, and software — built solo, end to end.</p>
-    <p class="lede">
-      I build AI-powered tools that make real decisions inside real business workflows —
-      from LLM agents that draft quotes and rewrite listings, to a full operational
-      audit that scoped a client's automation opportunities and ROI.
-    </p>
+<section class="hero">
+  <div class="col">
+    <span class="eyebrow">Jamie Houston · AI &amp; Software Engineer · UK</span>
+    <h1>I build production systems that run on large language models.</h1>
+    <p class="stmt">The kind where the model makes a real decision inside a working
+      product &mdash; not a chat box bolted onto an app &mdash; and the engineering
+      around it has to hold: the data model, the auth, the cost, the deploy.</p>
+    <p>Computer Science graduate. I work end to end and solo: I design it, build it,
+      ship it, and run it. Below are the three projects I stand behind, written up as
+      honest engineering case studies rather than screenshots.</p>
     <div class="cta-row">
-      <a class="btn primary" href="tech-projects.html">View Tech Projects</a>
-      <a class="btn ghost" href="mailto:jamiehouston484@gmail.com">Get in Touch</a>
+      <a class="btn primary" href="#work">See the work</a>
+      <a class="btn" href="https://github.com/jamiebuilding8-commits" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="mailto:jamiehouston484@gmail.com">Get in touch</a>
     </div>
   </div>
 </section>
 
-<section class="block wrap">
-  <div class="block-head">
-    <h2>Tech Projects</h2>
-    <a class="see-all" href="tech-projects.html">See all &rarr;</a>
+<section class="block" id="work">
+  <div class="inner">
+    <span class="eyebrow">Selected work</span>
+
+    <div class="project">
+      <div class="project-head">
+        <h3>Forge</h3>
+        <span class="status live">Live</span>
+      </div>
+      <p>A personal operating system: goals broken into daily actions, progression
+        mechanics, and an AI mentor that reads your recent check-ins and pushes back
+        with one specific critique and one next action. Runs as an installable web app
+        and a wrapped Android build.</p>
+      <p class="tech">Vanilla JS (no framework, no build step) · Supabase (Postgres + Auth + Edge Functions) · Claude API · service-worker PWA · Capacitor / Play Store</p>
+      <div class="project-links">
+        <a href="case-study-forge.html">Read the case study &rarr;</a>
+        <a href="https://forges.fit" target="_blank" rel="noopener">forges.fit &nearr;</a>
+      </div>
+    </div>
+
+    <div class="project">
+      <div class="project-head">
+        <h3>Automated video pipeline</h3>
+        <span class="status archived">Archived</span>
+      </div>
+      <p>A system that turns a topic string into a finished, narrated, captioned video
+        with no manual editing &mdash; script, voiceover, silence-trimming,
+        transcription, shot planning, image generation, render and thumbnail.
+        Produced 12 complete videos across 12 channel configurations. Parked as a
+        finished engineering exercise.</p>
+      <p class="tech">Node (ESM stage scripts) · Python (Whisper, upload) · Remotion · ElevenLabs · shell orchestration · idempotent file-based stages</p>
+      <div class="project-links">
+        <a href="case-study-video-pipeline.html">Read the case study &rarr;</a>
+      </div>
+    </div>
+
+    <div class="project">
+      <div class="project-head">
+        <h3>AI ecosystem — The Timebank</h3>
+        <span class="status wip">In progress</span>
+      </div>
+      <p>Joining The Timebank as an AI Ecosystem Developer: connecting Dynamics,
+        MailChimp, Basecamp and other tools into one low-friction internal system,
+        built with custom in-house agents rather than off-the-shelf integration
+        platforms. A proof-of-concept sync agent is already built.</p>
+      <p class="tech">Node · Dynamics 365 · MailChimp API · LLM agents · from Sept 2026</p>
+      <div class="project-links">
+        <span class="pending">Case study to follow once work is underway.</span>
+      </div>
+    </div>
+
   </div>
-  <p class="block-desc">AI agents, micro-SaaS tools, and dev experiments — built solo, end to end.</p>
-  <div class="grid">
-    <div class="card">
-      <span class="status">Live</span>
-      <h3>AI Opportunity Auditor</h3>
-      <p>Answer a few questions about your business and get a live, AI-generated automation opportunity report with honest confidence ratings.</p>
-      <a class="card-link" href="https://ai-opportunity-auditor.netlify.app" target="_blank" rel="noopener">Try it live &rarr;</a>
-    </div>
-    <div class="card">
-      <span class="status">Live</span>
-      <h3>Etsy SEO Optimizer</h3>
-      <p>An LLM agent that rewrites Etsy listing titles, tags, and descriptions to SEO best practice from pasted text.</p>
-      <a class="card-link" href="https://etsy-seo-optimizer.netlify.app" target="_blank" rel="noopener">Try it live &rarr;</a>
-    </div>
-    <div class="card">
-      <span class="status">Live</span>
-      <h3>Forge</h3>
-      <p>Gamified personal-OS app — goals, XP, belts, an AI mentor, and health tracking with cloud sync.</p>
-      <a class="card-link" href="https://tangerine-blancmange-73069f.netlify.app" target="_blank" rel="noopener">Try it live &rarr;</a>
+</section>
+
+<section class="block" id="writing">
+  <div class="inner">
+    <span class="eyebrow">Writing</span>
+    <div class="col">
+      <p>I&rsquo;m starting to write up the real problems behind the work above &mdash;
+        the parallel-render bug that silently used the wrong video length, feeding an
+        LLM coach structured state instead of a raw transcript, shipping without a build
+        step and the point where that stops being worth it.</p>
+      <p class="pending">First posts landing shortly. Check back, or email me and
+        I&rsquo;ll send them over.</p>
     </div>
   </div>
 </section>
 
-<footer class="site wrap">
+<footer class="site">
   <span>&copy; 2026 Jamie Houston</span>
-  <a href="mailto:jamiehouston484@gmail.com">jamiehouston484@gmail.com</a>
+  <span>
+    <a href="mailto:jamiehouston484@gmail.com">jamiehouston484@gmail.com</a> ·
+    <a href="https://github.com/jamiebuilding8-commits" target="_blank" rel="noopener">GitHub</a>
+  </span>
 </footer>
 
 </body>

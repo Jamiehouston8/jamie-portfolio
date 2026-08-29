@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Forge — Case Study</title>
+<meta name="description" content="Forge: a personal operating system with an AI mentor. Architecture, decisions, and what I would change — by Jamie Houston.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Forge — Case Study">
+<meta property="og:description" content="A personal operating system with an AI mentor. Architecture, decisions, and what I would change.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site">
+  <nav class="nav">
+    <a class="logo" href="index.html">Jamie Houston</a>
+    <ul>
+      <li><a href="index.html#work">Work</a></li>
+      <li><a href="index.html#writing">Writing</a></li>
+      <li><a href="mailto:jamiehouston484@gmail.com">Email</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="cs-hero">
+  <div class="col">
+    <span class="eyebrow">Case study · Live at forges.fit</span>
+    <h1>Forge</h1>
+    <p class="stmt">A personal operating system with an AI mentor that actually reads
+      your context. Built solo, end to end &mdash; product, schema, prompts, Android
+      build, deploy.</p>
+  </div>
+</section>
+
+<section class="cs-body">
+  <div class="col">
+
+    <div class="metrics">
+      <div class="metric"><span class="metric-k">Status</span><span class="metric-v">Live · web + Play Store</span></div>
+      <div class="metric"><span class="metric-k">Main app</span><span class="metric-v">~6k lines, one file, no framework</span></div>
+      <div class="metric"><span class="metric-k">External users</span><span class="metric-v">0 &mdash; opening up now</span></div>
+      <div class="metric"><span class="metric-k">Build step</span><span class="metric-v">None</span></div>
+    </div>
+
+    <div class="note">
+      <strong>Honest framing.</strong> Forge has no external users yet &mdash; it has been
+      my own daily driver, and getting the first real users is the current focus.
+      Everything below is about the engineering, which stands on its own.
+    </div>
+
+    <div class="cs-section">
+      <span class="eyebrow">The problem</span>
+      <h2>Habit apps either nag or gamify. Neither coaches.</h2>
+      <p>Goal-tracking apps fall into two camps: streak counters that guilt-trip you,
+        and RPG-style apps that reward activity without judgement. What I wanted was a
+        system that holds a model of what I&rsquo;m actually trying to do, looks at what
+        I&rsquo;ve logged, and tells me the one thing I&rsquo;m getting wrong &mdash; the
+        way a decent coach would.</p>
+    </div>
+
+    <div class="cs-section">
+      <span class="eyebrow">Constraints</span>
+      <ul>
+        <li>Solo build, no budget, no team to review.</li>
+        <li>Has to live on a phone &mdash; installable, usable with a poor connection.</li>
+        <li>One person&rsquo;s data in practice, but designed multi-user from the start.</li>
+        <li>The AI mentor has to be cheap and fast enough to run on every check-in.</li>
+      </ul>
+    </div>
+
+    <div class="cs-section">
+      <span class="eyebrow">Architecture</span>
+      <div class="arch">
+<pre>  browser  /  installed PWA  /  Android (Capacitor, Play Store)
+        |
+   single-page app  ──  vanilla JS + a hand-rolled h() helper, no build step
+        |
+        |── localStorage ........... write-through cache, instant reads
+        |── Supabase
+        |     ├─ Postgres + Auth (JWT) ...... state, cross-device sync
+        |     └─ Edge Function: claude-proxy ... hides the API key, calls Claude
+        |
+   service worker ................... install + offline shell</pre>
+      </div>
+      <p>The app is one HTML file. The UI is built with a ~15-line <code>h()</code>
+        hyperscript helper &mdash; no React, no JSX, no bundler. Supabase provides auth
+        and a Postgres database; the Claude calls go through a Supabase
+        <strong>edge function</strong> so the API key never ships to the client.
+        <code>localStorage</code> is a write-through cache so the UI never waits on the
+        network to render. Hosted on Netlify; wrapped with Capacitor for the Play Store
+        build.</p>
+    </div>
+
+    <div class="cs-section">
+      <span class="eyebrow">Key decisions</span>
+
+      <h3>1. No build step, on purpose</h3>
+      <p>One file, deployed by copying it. No toolchain to rot, no <code>npm audit</code>
+        wall, instant deploys. The cost: a hand-rolled <code>h()</code> helper gets
+        unwieldy, and at ~6k lines the main file is past the point where that trade
+        still pays. Splitting it into native ES modules &mdash; still no bundler &mdash;
+        is the first thing on the list.</p>
+
+      <h3>2. Supabase instead of rolling my own backend</h3>
+      <p>Real authentication, a Postgres database, and a place to run server-side code
+        in an afternoon instead of a week of building the boring, security-critical
+        parts badly. The edge function matters specifically: it means the Anthropic key
+        lives server-side, not in a file anyone can view-source.</p>
+
+      <h3>3. The mentor is fed state, not just chat history</h3>
+      <p>The mentor shows up in three places, each given a specific slice of the
+        user&rsquo;s data rather than a raw transcript: a full conversational coach, a
+        one-line daily status brief (goals done, non-negotiables, XP, sleep), and a
+        personalised home-screen line (their stated main goal and what holds them back).
+        Structuring the context per surface keeps each response relevant and the token
+        cost bounded.</p>
+    </div>
+
+    <div class="cs-section">
+      <span class="eyebrow">What I&rsquo;d change</span>
+      <ul>
+        <li><strong>Add an eval harness for the mentor.</strong> Right now &ldquo;does
+          this feel useful&rdquo; is the only test. A golden set of user states with
+          expected coaching, scored on every prompt change, is the next build &mdash;
+          and the reason Forge is becoming my deliberate LLM-agent project: give the
+          mentor real memory of past conversations and the ability to act in the app
+          (set a goal, tick something off), then evaluate it properly.</li>
+        <li><strong>Instrument it.</strong> There is no analytics or error tracking in it
+          today &mdash; token cost per session, mentor latency and error rates need to
+          be measured so the numbers here are real, not estimated.</li>
+        <li><strong>Audit the Supabase access rules</strong> before anyone else&rsquo;s
+          data is in there.</li>
+        <li><strong>Split the 6k-line main file</strong> into native ES modules by
+          feature.</li>
+      </ul>
+    </div>
+
+    <div class="cs-section">
+      <span class="eyebrow">My role</span>
+      <p>Everything: product design, all the code, the Supabase setup and edge function,
+        the mentor prompt design, the Capacitor build and Play Store release, the
+        deploy, and the domain.</p>
+      <p><a href="https://forges.fit" target="_blank" rel="noopener">See it live &nearr;</a>
+        &nbsp;·&nbsp;
+        <a href="index.html#work">&larr; Back to work</a></p>
+    </div>
+
+  </div>
+</section>
+
+<footer class="site">
+  <span>&copy; 2026 Jamie Houston</span>
+  <span>
+    <a href="mailto:jamiehouston484@gmail.com">jamiehouston484@gmail.com</a> ·
+    <a href="https://github.com/jamiebuilding8-commits" target="_blank" rel="noopener">GitHub</a>
+  </span>
+</footer>
+
+</body>
+</html>

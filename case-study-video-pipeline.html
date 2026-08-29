@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Automated Video Pipeline — Case Study</title>
+<meta name="description" content="An end-to-end system that turns a topic string into a finished narrated video with no manual editing. Architecture and the bugs that shaped it — by Jamie Houston.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Automated Video Pipeline — Case Study">
+<meta property="og:description" content="Turning a topic string into a finished narrated video with no manual editing. Architecture and the bugs that shaped it.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site">
+  <nav class="nav">
+    <a class="logo" href="index.html">Jamie Houston</a>
+    <ul>
+      <li><a href="index.html#work">Work</a></li>
+      <li><a href="index.html#writing">Writing</a></li>
+      <li><a href="mailto:jamiehouston484@gmail.com">Email</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="cs-hero">
+  <div class="col">
+    <span class="eyebrow">Case study · Archived</span>
+    <h1>Automated video pipeline</h1>
+    <p class="stmt">One command: topic string in, finished narrated and captioned
+      video out. No manual editing at any step. It produced 12 complete videos before
+      I parked it.</p>
+  </div>
+</section>
+
+<section class="cs-body">
+  <div class="col">
+
+    <div class="metrics">
+      <div class="metric"><span class="metric-k">Output</span><span class="metric-v">12 finished videos</span></div>
+      <div class="metric"><span class="metric-k">Manual editing</span><span class="metric-v">None</span></div>
+      <div class="metric"><span class="metric-k">Pipeline stages</span><span class="metric-v">~12, independently re-runnable</span></div>
+      <div class="metric"><span class="metric-k">Status</span><span class="metric-v">Archived &mdash; goal met</span></div>
+    </div>
+
+    <div class="note">
+      <strong>Honest framing.</strong> None of the videos were published and the project
+      made no money &mdash; that was never the point. The goal was to build the system,
+      and the system works. It&rsquo;s here because it&rsquo;s the strongest piece of
+      pure engineering I&rsquo;ve done solo.
+    </div>
+
+    <div class="cs-section">
+      <span class="eyebrow">The problem</span>
+      <h2>Faceless-video production is ten manual steps. I wanted zero.</h2>
+      <p>Writing a script, recording a voiceover, trimming dead air, timing captions,
+        sourcing images, assembling the timeline, cutting a thumbnail &mdash; every step
+        a manual handoff. I wanted to type a topic and get back a finished
+        <code>video.mp4</code>.</p>
+    </div>
+
+    <div class="cs-section">
+      <span class="eyebrow">Constraints</span>
+      <ul>
+        <li>Solo, cheap third-party APIs only, running on Windows.</li>
+        <li>Must run unattended and survive partial failure &mdash; a crash at stage 8
+          must not restart from stage 1.</li>
+        <li>The image tool was browser-only with no API, which forced a hybrid
+          automated / driven design.</li>
+        <li>Had to run several channels in parallel without them corrupting each
+          other&rsquo;s work.</li>
+      </ul>
+    </div>
+
+    <div class="cs-section">
+      <span class="eyebrow">Architecture</span>
+      <div class="arch">
+<pre>topic
+  |
+  v
+research -> script -> title -> voiceover (ElevenLabs)
+  -> trim silences -> transcribe (Whisper) -> shot list
+  -> shot prompts -> image generation -> render (Remotion)
+  -> thumbnail composite -> publish log
+  |
+  every stage: a script that reads and writes files in
+  staging/&lt;CHANNEL&gt;/ ...  so a stage can be re-run alone,
+  a crash resumes, and channels never share state</pre>
+      </div>
+      <p>Each stage is its own Node (or Python) script. State lives on disk between
+        stages, not in one long-running process. The orchestration is a shell script;
+        the video itself is rendered with Remotion (React that compiles to frames).</p>
+    </div>
+
+    <div class="cs-section">
+      <span class="eyebrow">Key decisions &amp; the bugs behind them</span>
+
+      <h3>1. Stages as scripts + files, not one process</h3>
+      <p>Every stage is independently runnable and inspectable, and a failure resumes
+        from the last good stage instead of restarting. When a render got killed
+        mid-run, re-running that one stage picked up exactly where it left off.</p>
+
+      <h3>2. Per-channel path namespacing &mdash; after it bit me</h3>
+      <p>The first version had every stage read and write shared global staging
+        directories. Running two channels at once, one channel&rsquo;s voiceover
+        silently overwrote another&rsquo;s &mdash; no error, just the wrong audio in the
+        finished video. Fix: every stage namespaces its paths under
+        <code>staging/&lt;CHANNEL&gt;/</code>, set by an env var. Parallel runs became
+        safe.</p>
+
+      <h3>3. Render duration from props, not a static import</h3>
+      <p>Remotion was computing the composition&rsquo;s frame count eagerly from a
+        static <code>transcript.json</code> import, ignoring the per-render props. A
+        parallel render would use a stale duration &mdash; a video cut short or padded
+        with black. Moving the duration calculation into Remotion&rsquo;s
+        <code>calculateMetadata</code> made it derive from the actual props passed at
+        render time.</p>
+
+      <h3>4. Full decode check on every render</h3>
+      <p>One archived file passed <code>ffprobe</code> metadata checks &mdash; correct
+        duration, correct size &mdash; but had H.264 stream corruption partway through.
+        Now every render runs a full decode pass (<code>ffmpeg -v error -f null -</code>)
+        before it&rsquo;s trusted, and suspect re-renders archive to a new filename
+        rather than overwriting.</p>
+    </div>
+
+    <div class="cs-section">
+      <span class="eyebrow">Outcome</span>
+      <ul>
+        <li>12 complete videos, each generated from a topic string with no manual
+          editing.</li>
+        <li>~12 Node / Python stage scripts plus a Remotion project.</li>
+        <li>Parallel-safe across channels; resumable on failure; every render
+          decode-verified.</li>
+        <li>Archived once the system was proven. £0 revenue, by design.</li>
+      </ul>
+    </div>
+
+    <div class="cs-section">
+      <span class="eyebrow">My role</span>
+      <p>Everything &mdash; the pipeline design, all the stage scripts, the Remotion
+        composition, the orchestration, and the debugging above.</p>
+      <p><a href="index.html#work">&larr; Back to work</a></p>
+    </div>
+
+  </div>
+</section>
+
+<footer class="site">
+  <span>&copy; 2026 Jamie Houston</span>
+  <span>
+    <a href="mailto:jamiehouston484@gmail.com">jamiehouston484@gmail.com</a> ·
+    <a href="https://github.com/jamiebuilding8-commits" target="_blank" rel="noopener">GitHub</a>
+  </span>
+</footer>
+
+</body>
+</html>
