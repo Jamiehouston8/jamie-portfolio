@@ -49,16 +49,18 @@
     <div class="col">
 
       <div class="metrics">
-        <div class="metric"><span class="metric-k">Status</span><span class="metric-v">Live &mdash; web + Play Store</span></div>
+        <div class="metric"><span class="metric-k">Status</span><span class="metric-v">Live on web &middot; Android in closed testing</span></div>
         <div class="metric"><span class="metric-k">Main app</span><span class="metric-v">~6k lines, one file</span></div>
         <div class="metric"><span class="metric-k">Framework</span><span class="metric-v">None</span></div>
-        <div class="metric"><span class="metric-k">External users</span><span class="metric-v">0 &mdash; opening up</span></div>
+        <div class="metric"><span class="metric-k">Outside testing</span><span class="metric-v">Paid closed test + 1 field review</span></div>
       </div>
 
       <div class="note">
-        <strong>Straight framing.</strong> Forge has no external users yet &mdash; it has
-        been my own daily driver, and getting the first real ones is the current focus.
-        Everything below is about the engineering, which stands on its own.
+        <strong>Straight framing.</strong> Forge has no retained external users yet &mdash;
+        it has been my own daily driver. It has been through a paid closed test and one
+        hands-on review from someone outside (both below); turning that into a first real
+        cohort is the current focus. Everything else here is about the engineering, which
+        stands on its own.
       </div>
 
       <div class="cs-section">
@@ -163,8 +165,42 @@
       </div>
 
       <div class="cs-section">
+        <span class="eyebrow">What testing surfaced</span>
+        <h2>The engineering held. The experience didn&rsquo;t &mdash; yet.</h2>
+        <p>Two rounds of outside eyes so far, and they pointed at the same place.</p>
+
+        <h3>Commissioned closed test</h3>
+        <p>I paid a QA provider to run Forge through Google Play&rsquo;s closed-testing
+          track &mdash; a range of Android devices and SDK levels over two weeks. It came
+          back with <strong>no crashes and no functional bugs</strong> on any
+          configuration; every feature did what it was meant to. The findings were all
+          polish and store listing: no show/hide toggle on the password field, no
+          first-run walkthrough, a single sign-in method, generic Play Store screenshots,
+          thin listing copy.</p>
+
+        <h3>First hands-on review</h3>
+        <p>Someone I reached cold worked through the whole product and wrote it up. What
+          landed: the landing page, and the belt / rank system &mdash; &ldquo;being able
+          to compete against other people and get motivated by that is a great
+          feature.&rdquo; What didn&rsquo;t: the mobile layout breaks in places, the
+          onboarding form is too long, the progress indicator is nearly invisible, the
+          belt artwork looks cheap, and the dashboard reads as inconsistent &mdash;
+          different fonts and spacing across pages. The line that mattered:
+          &ldquo;It is very unclear. I did not know where to start or how to read it,
+          felt disorganised, and I was not sure what I was supposed to do there.&rdquo;</p>
+
+        <p>None of that is an architecture problem &mdash; it&rsquo;s information design
+          and front-end consistency. But it&rsquo;s the gap between something I use and
+          something a stranger keeps using, so it comes before anything below.</p>
+      </div>
+
+      <div class="cs-section">
         <span class="eyebrow">What I&rsquo;d change</span>
         <ul>
+          <li><strong>Fix what the reviews found, first.</strong> A password visibility
+            toggle, a first-run walkthrough, a progress indicator you can see, and a
+            dashboard that reads &mdash; one screen, one clear starting point. This is
+            ahead of every item below.</li>
           <li><strong>Add an eval harness for the mentor.</strong> &ldquo;Does this feel
             useful&rdquo; is currently the only test. A golden set of user states with
             expected coaching, scored on every prompt change, is the next build &mdash;
