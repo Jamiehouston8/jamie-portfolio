@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Writing — Jamie Houston</title>
+<meta name="description" content="Notes on building production systems that run on language models — by Jamie Houston.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Writing — Jamie Houston">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..48,500;12..48,600;12..48,700&family=Hanken+Grotesk:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../style.css">
+<script>
+  (function(){try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
+</script>
+</head>
+<body>
+
+<header class="site">
+  <nav class="nav">
+    <a class="logo" href="../index.html">Jamie Houston</a>
+    <div class="nav-right">
+      <a class="link" href="../index.html#work">Work</a>
+      <a class="link active" href="index.html">Writing</a>
+      <a class="link" href="mailto:jamiehouston484@gmail.com">Email</a>
+      <button class="theme-btn" type="button" aria-label="Toggle colour theme" data-theme-toggle>◐</button>
+    </div>
+  </nav>
+</header>
+
+<section class="block">
+  <div class="shell">
+    <span class="eyebrow">Writing</span>
+    <div class="col">
+      <p>Notes on building production systems that run on language models — the bugs,
+        the trade-offs, and the decisions behind the projects on the
+        <a href="../index.html#work">work</a> page. One post a month.</p>
+    </div>
+
+    <ol class="post-list">
+
+      <li>
+        <span class="p-date">Draft &middot; Sep 2026</span>
+        <h3><a class="p-title" href="parallel-render-bug.html">The render that silently used the wrong video length</a></h3>
+        <p class="draft">A parallel render pipeline that passed every metadata check and
+          still produced broken videos — because duration was computed from a static
+          import instead of the render's own props.</p>
+      </li>
+
+    </ol>
+  </div>
+</section>
+
+<footer class="site">
+  <span>&copy; 2026 Jamie Houston</span>
+  <span>
+    <a href="mailto:jamiehouston484@gmail.com">jamiehouston484@gmail.com</a> &nbsp;/&nbsp;
+    <a href="https://github.com/jamiehouston8" target="_blank" rel="noopener">GitHub</a>
+  </span>
+</footer>
+
+<script>
+  (function(){
+    var btn=document.querySelector("[data-theme-toggle]");
+    if(!btn)return;
+    btn.addEventListener("click",function(){
+      var cur=document.documentElement.getAttribute("data-theme");
+      var next=cur==="dark"?"light":cur==="light"?"dark":
+        (window.matchMedia("(prefers-color-scheme: dark)").matches?"light":"dark");
+      document.documentElement.setAttribute("data-theme",next);
+      try{localStorage.setItem("theme",next);}catch(e){}
+    });
+  })();
+</script>
+
+</body>
+</html>

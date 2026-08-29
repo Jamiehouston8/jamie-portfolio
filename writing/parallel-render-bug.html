@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The render that silently used the wrong video length — Jamie Houston</title>
+<meta name="description" content="A parallel render pipeline that passed every metadata check and still produced broken videos, because duration came from a static import instead of the render's props.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The render that silently used the wrong video length">
+<meta property="og:description" content="A parallel render pipeline that passed every metadata check and still produced broken videos.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..48,500;12..48,600;12..48,700&family=Hanken+Grotesk:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../style.css">
+<script>
+  (function(){try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
+</script>
+</head>
+<body>
+
+<header class="site">
+  <nav class="nav">
+    <a class="logo" href="../index.html">Jamie Houston</a>
+    <div class="nav-right">
+      <a class="link" href="../index.html#work">Work</a>
+      <a class="link" href="index.html">Writing</a>
+      <a class="link" href="mailto:jamiehouston484@gmail.com">Email</a>
+      <button class="theme-btn" type="button" aria-label="Toggle colour theme" data-theme-toggle>◐</button>
+    </div>
+  </nav>
+</header>
+
+<article class="post">
+  <div class="shell">
+
+    <div class="post-head">
+      <h1>The render that silently used the wrong video length</h1>
+      <p class="post-meta">Draft &middot; ~6 min &middot; Remotion, parallel pipelines, calculateMetadata</p>
+    </div>
+
+    <div class="post-body">
+
+      <div class="editnote">
+        <strong>Draft scaffold — write the prose into these sections and delete this box.</strong>
+        Each heading below has a note on what to cover and roughly how long. Keep it
+        concrete: real code, the actual error, the actual fix. First-person, plain.
+        Target ~1,000&ndash;1,400 words.
+      </div>
+
+      <h2>The setup</h2>
+      <p>
+        <!-- ~120 words. What the pipeline does in one paragraph: topic string in,
+        finished video out, ~12 stages, each a script writing files to disk. Then: you
+        wanted to run several channels at once to save wall-clock time. Name the stack —
+        Node stage scripts, Remotion for the render. Set up that "parallel" is the new
+        variable that broke things. -->
+      </p>
+
+      <h2>What went wrong</h2>
+      <p>
+        <!-- ~180 words. The symptom first: videos came out cut short or padded with
+        black at the end — but only sometimes, and only when two channels rendered close
+        together. `ffprobe` said the file was fine: right container, plausible duration.
+        It played. It just had the wrong content length. Describe how long it took to
+        even notice, because nothing errored. -->
+      </p>
+
+      <h2>Chasing it</h2>
+      <p>
+        <!-- ~200 words. The debugging path. What you checked and ruled out (audio was
+        correct length, the transcript.json for that channel was correct, the images
+        were right). The tell: the duration was always some *other* channel's duration.
+        That points at shared state. -->
+      </p>
+
+      <h3>The actual cause</h3>
+      <p>
+        <!-- ~180 words. Remotion computes a composition's frame count. The code was
+        doing it at module load, from a static `import transcript from './data/transcript.json'`
+        — a single file on disk that every render read. Whichever channel wrote that
+        file last won. The `--props` passed at render time (the correct per-channel
+        transcript) were being ignored for the duration calc, even though they were
+        used for everything else. Show the offending shape: -->
+      </p>
+      <pre><code>// Root.tsx — the bug
+import transcript from './data/transcript.json';   // shared, on disk
+
+&lt;Composition
+  durationInFrames={Math.ceil(transcript.duration * FPS)}  // computed once, from the import
+  ...
+/&gt;</code></pre>
+
+      <h2>The fix</h2>
+      <p>
+        <!-- ~180 words. Remotion's `calculateMetadata` — a function on the Composition
+        that receives the *actual* props for this render and returns the metadata
+        (duration, dimensions). Move the calculation there so it's derived from the
+        props that were passed, not a static import. Show the after: -->
+      </p>
+      <pre><code>&lt;Composition
+  id="video"
+  component={Video}
+  calculateMetadata={({props}) =&gt; ({
+    durationInFrames: Math.ceil(props.transcript.duration * FPS),
+  })}
+/&gt;</code></pre>
+      <p>
+        <!-- ~80 words. Confirm: two concurrent renders, correct isolated durations,
+        verified. Also mention the belt-and-braces change — namespacing every stage's
+        file paths under staging/&lt;channel&gt;/ so nothing is shared in the first place. -->
+      </p>
+
+      <h2>What I took from it</h2>
+      <ul>
+        <li>
+          <!-- Eager module-level computation from disk is a landmine the moment
+          anything runs in parallel. If a value depends on per-run input, compute it
+          from that input, at run time. -->
+        </li>
+        <li>
+          <!-- Metadata checks (`ffprobe`) verify structure, not correctness. A file
+          can be well-formed and wrong. Add a real check — a full decode pass — before
+          trusting a render. -->
+        </li>
+        <li>
+          <!-- Silent wrong output is worse than a crash. If the pipeline can't
+          guarantee something, it should fail loudly, not guess. -->
+        </li>
+      </ul>
+
+      <hr>
+      <p class="post-nav"><a href="index.html">&larr; All writing</a></p>
+
+    </div>
+  </div>
+</article>
+
+<footer class="site">
+  <span>&copy; 2026 Jamie Houston</span>
+  <span>
+    <a href="mailto:jamiehouston484@gmail.com">jamiehouston484@gmail.com</a> &nbsp;/&nbsp;
+    <a href="https://github.com/jamiehouston8" target="_blank" rel="noopener">GitHub</a>
+  </span>
+</footer>
+
+<script>
+  (function(){
+    var btn=document.querySelector("[data-theme-toggle]");
+    if(!btn)return;
+    btn.addEventListener("click",function(){
+      var cur=document.documentElement.getAttribute("data-theme");
+      var next=cur==="dark"?"light":cur==="light"?"dark":
+        (window.matchMedia("(prefers-color-scheme: dark)").matches?"light":"dark");
+      document.documentElement.setAttribute("data-theme",next);
+      try{localStorage.setItem("theme",next);}catch(e){}
+    });
+  })();
+</script>
+
+</body>
+</html>
